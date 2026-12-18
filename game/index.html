@@ -165,7 +165,7 @@
 
   #playerRow{align-items:flex-end;}
   #hand{display:flex; justify-content:center; align-items:flex-end; flex:1; padding-top:24px; min-height:206px;}
-  #hand .card{margin:0 -3px; width:132px; height:182px;} #hand .card .art{height:56px;}
+  #hand .card{margin:0 -3px; width:132px; height:182px; flex:0 1 132px; min-width:92px; position:relative;} #hand .card:hover{z-index:5;} #hand .card .art{height:56px;}
   #actions{display:flex; flex-direction:column; gap:10px; align-items:stretch; padding-bottom:8px;}
   #endTurn{font-size:19px; padding:15px 26px;}
   #endTurn:disabled{filter:grayscale(.7) brightness(.7); cursor:default; transform:none;}
@@ -572,7 +572,7 @@ function playFromHand(i){
 }
 function endPlayerTurn(){
   if(!G||G.phase!=="player"||busy) return;
-  G.phase="rival"; busy=true; lastPlayed=null;
+  G.phase="rival"; busy=true; lastPlayed=null; G.rivalPlays=0;
   startTurn(G.rival,G.round,G.round===1);
   G.log.push("You lower your hand. The rival reaches for their cards…");
   render();
@@ -580,6 +580,7 @@ function endPlayerTurn(){
 }
 function rivalStep(){
   if(!G||G.phase!=="rival") return;
+  if((G.rivalPlays=(G.rivalPlays||0)+1)>14){ finishRound(); return; }
   const pick=aiPick(G.rival,G.player,difficulty,G.playerDamageThisTurn);
   if(pick<0){ finishRound(); return; }
   const events=[];
